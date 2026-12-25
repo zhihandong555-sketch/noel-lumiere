@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#050a12" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>A Wish in Winter Light</title>
+  <link rel="stylesheet" href="./style.css?v=wish7" />
+  <script type="importmap">{"imports":{"three":"./assets/three/three.module.js"}}</script>
+</head>
+<body>
+  <main class="experience">
+    <canvas id="scene" aria-label="An interactive winter tree"></canvas>
+    <div class="sky-noise" aria-hidden="true"></div>
+    <div class="vignette" aria-hidden="true"></div>
+    <header class="masthead">
+      <span class="wordmark" aria-label="Noel Lumiere"><span class="mark">N</span><span>NOËL<br><i>LUMIÈRE</i></span></span>
+      <span class="edition">A WINTER WISH, MADE FOR SOMEONE <b>·</b> 2026</span>
+    </header>
+
+    <section class="intro-panel">
+      <p class="eyebrow"><span class="live-dot"></span><span id="mode-kicker">A SMALL RITUAL OF LIGHT</span></p>
+      <h1 id="hero-title">A wish made<br>of <em>winter light.</em></h1>
+      <p class="intro-copy" id="hero-copy">Gather the stars. Let them drift.<br>Send one wish where it belongs.</p>
+      <div class="hero-actions">
+        <button class="primary-button" id="camera-start"><span class="lens-icon">◉</span><span id="camera-label">Start camera</span><span class="arrow">↗</span></button>
+        <button class="text-button" id="edit-wish">Write your wish</button>
+      </div>
+      <p class="privacy-note">Your camera stays on this device. Nothing is recorded or uploaded.</p>
+    </section>
+
+    <section class="wish-stage" aria-hidden="true" id="wish-stage" aria-live="polite">
+      <p class="wish-overline" id="wish-overline">A WISH FOR</p>
+      <h2 class="recipient" id="recipient-display"></h2>
+      <p class="wish-message" id="wish-message"></p>
+      <span class="wish-ornament">✧</span>
+    </section>
+
+    <aside class="gesture-guide" aria-label="Gesture controls">
+      <div class="guide-heading">
+        <h2>Gesture guide</h2>
+        <button id="show-poses" aria-haspopup="dialog">View poses <span aria-hidden="true">↗</span></button>
+      </div>
+      <div class="gesture-list">
+        <button class="gesture-item active" data-action="tree" aria-keyshortcuts="1">
+          <img class="pose-icon" src="./assets/hands/tree.png" alt="" width="48" height="48">
+          <span class="gesture-copy"><b>Fist</b><small>Gather the tree</small></span>
+          <kbd>1</kbd>
+        </button>
+        <button class="gesture-item" data-action="scatter" aria-keyshortcuts="2">
+          <img class="pose-icon" src="./assets/hands/scatter.png" alt="" width="48" height="48">
+          <span class="gesture-copy"><b>Open palm</b><small>Scatter the stars</small></span>
+          <kbd>2</kbd>
+        </button>
+        <button class="gesture-item" data-action="wish" aria-keyshortcuts="3">
+          <img class="pose-icon" src="./assets/hands/wish.png" alt="" width="48" height="48">
+          <span class="gesture-copy"><b>Finger heart</b><small>Reveal your wish</small></span>
+          <kbd>3</kbd>
+        </button>
+        <button class="gesture-item" data-action="send" aria-keyshortcuts="4">
+          <img class="pose-icon" src="./assets/hands/send.png" alt="" width="48" height="48">
+          <span class="gesture-copy"><b>Pinch</b><small>Send your wish</small></span>
+          <kbd>4</kbd>
+        </button>
+      </div>
+      <div class="guide-foot"><span class="camera-led"></span><span id="camera-state">Camera off</span><span class="foot-key">Hide UI <kbd>H</kbd></span></div>
+    </aside>
+
+    <aside class="camera-card" id="camera-card" aria-label="Live camera view">
+      <div class="camera-frame"><div class="video-bounds"><video id="webcam" playsinline muted></video><canvas id="hand-overlay" aria-hidden="true"></canvas></div><div class="camera-glass"></div><span class="camera-label">LIVE · PRIVATE</span></div>
+      <div class="camera-caption" role="status" aria-atomic="true">
+        <img id="next-icon" class="pose-icon" alt="" hidden width="42" height="42">
+        <div><span id="hand-status">Camera off</span><span id="hand-hint"></span></div>
+      </div>
+    </aside>
+
+    <div class="scene-caption"><span>01 / WINTER LIGHT</span><span id="scene-caption-text">A tree, waiting to glow</span></div>
+    <div class="delivery-star" id="delivery-star" aria-hidden="true">✦</div>
+    <div class="arrival-glow" id="arrival-glow" aria-hidden="true"></div>
+    <div class="toast" id="toast" role="status"></div>
+  </main>
+
+  <dialog class="pose-sheet" id="poses" aria-labelledby="poses-title">
+    <form method="dialog">
+      <header><h2 id="poses-title">Hand gestures</h2><button aria-label="Close gesture guide" autofocus>×</button></header>
+      <p>Show one whole hand and hold each pose briefly.</p>
+      <ol>
+        <li><img class="pose-icon" src="./assets/hands/tree.png" alt="" width="48" height="48"><div><h3>Fist</h3><strong>Gather the tree</strong><p>Curl your fingers in. Rest your thumb across them.</p></div></li>
+        <li><img class="pose-icon" src="./assets/hands/scatter.png" alt="" width="48" height="48"><div><h3>Open palm</h3><strong>Scatter the stars</strong><p>Show your palm and spread all five fingers.</p></div></li>
+        <li><img class="pose-icon" src="./assets/hands/wish.png" alt="" width="48" height="48"><div><h3>Finger heart</h3><strong>Reveal your wish</strong><p>Cross thumb and index finger. Curl the other three in.</p></div></li>
+        <li><img class="pose-icon" src="./assets/hands/send.png" alt="" width="48" height="48"><div><h3>Pinch</h3><strong>Send your wish</strong><p>Touch thumb to index finger. Keep the other three up.</p></div></li>
+      </ol>
+      <footer>Send a wish &nbsp;·&nbsp; Finger heart → Open palm → Pinch</footer>
+    </form>
+  </dialog>
+  <dialog id="wish-editor" class="wish-editor" aria-labelledby="compose-title">
+    <form method="dialog" id="wish-form">
+      <div class="editor-top"><h2 id="compose-title">A wish for someone</h2><button type="button" class="close-editor" aria-label="Close" id="close-editor" aria-label="Close">×</button></div>
+      <label for="recipient-input">Their name or nickname</label>
+      <input id="recipient-input" placeholder="Someone dear" maxlength="28" autocomplete="off" />
+      <label for="message-input">Your wish</label>
+      <textarea id="message-input" required rows="3" maxlength="120">May the light you give find its way back to you.</textarea>
+      <div class="compose-actions">
+        <button class="save-wish" type="submit" id="copy-wish">Copy wish link</button>
+        <a id="preview-wish" target="_blank" rel="noopener noreferrer">Preview gift</a>
+      </div>
+      <input id="wish-url" aria-label="Wish link" readonly hidden>
+      <p id="share-status" role="status"></p>
+      <p id="local-warning" hidden>Local preview only. Use the published site to make a link that works on another device.</p>
+      <p class="editor-note">Anyone with the link can read this wish. Edits create a new link. Earlier links still work.</p>
+    </form>
+  </dialog>
+  <script type="module" src="./main.js?v=wish7"></script>
+</body>
+</html>
