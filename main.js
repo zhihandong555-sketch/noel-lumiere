@@ -127,17 +127,72 @@ function promptWish(){
   if(wishArmed) reportHand('Ready to send','Pinch thumb and index. Keep three fingers up.','send');
   else reportHand('Wish revealed','Open your hand before pinching.','scatter');
 }
+// Load the large files together. A temporarily stalled connection can
+// recover without asking for camera access a second time.
+const visionAssets=new Map();
+async function getVisionAsset(name,progress){
+  if(visionAssets.has(name))return visionAssets.get(name);
+  const request=(async()=>{
+    for(let attempt=0;attempt<2;attempt++){
+      const controller=new AbortController();
+      let timer;
+      const arm=()=>{
+        clearTimeout(timer);
+        timer=setTimeout(()=>controller.abort(),22000);
+      };
+      try{
+        arm();
+        const response=await fetch(visionPath+name,{signal:controller.signal});
+        if(!response.ok)throw new Error('Asset unavailable: '+response.status);
+        const reader=response.body.getReader();
+        const chunks=[];
+        let length=0;
+        for(;;){
+          const {done,value}=await reader.read();
+          if(done)break;
+          chunks.push(value);
+          length+=value.length;
+          progress(name,length);
+          arm();
+        }
+        if(length!==assetSizes[name])throw new Error('Incomplete motion model');
+        return new Blob(chunks,{type:name.endsWith('.wasm')?'application/wasm':'application/octet-stream'});
+      }catch(error){
+        if(attempt)throw error;
+        reportHand('Reconnecting…','You can also tap Finger heart.','wish');
+      }finally{clearTimeout(timer)}
+    }
+  })();
+  visionAssets.set(name,request);
+  try{return await request}
+  catch(error){visionAssets.delete(name);throw error}
+}
+const assetSizes={'vision_wasm_internal.wasm':13793926,'hand_landmarker.task':7819105};
 async function startHandDetector(){
   if(handDetector)return;
-  const {FilesetResolver,HandLandmarker}=await import('./assets/vision/vision_bundle.mjs');
-  vision=await FilesetResolver.forVisionTasks(visionPath.slice(0,-1));
+  const loaded={};
+  const total=Object.values(assetSizes).reduce((a,b)=>a+b);
+  function update(name,size){
+    loaded[name]=size;
+    if(!mediaStream||!cameraBusy)return;
+    const percent=Math.min(100,Math.floor(100*Object.values(loaded).reduce((a,b)=>a+b,0)/total));
+    reportHand(percent===100?'Starting gestures…':'Loading gestures · '+percent+'%','You can also tap Finger heart.','wish');
+  }
+  const [{FilesetResolver,HandLandmarker},wasm,model]=await Promise.all([
+    import('./assets/vision/vision_bundle.mjs'),
+    getVisionAsset('vision_wasm_internal.wasm',update),
+    getVisionAsset('hand_landmarker.task',update)
+  ]);
+  if(!vision){
+    vision=await FilesetResolver.forVisionTasks(visionPath.slice(0,-1));
+    vision.wasmBinaryPath=URL.createObjectURL(wasm);
+  }
   handDetector=await HandLandmarker.createFromOptions(vision,{
-    baseOptions:{modelAssetPath:visionPath+'hand_landmarker.task',delegate:'CPU'},
+    baseOptions:{modelAssetBuffer:new Uint8Array(await model.arrayBuffer()),delegate:'CPU'},
     runningMode:'VIDEO',numHands:1,minHandDetectionConfidence:.36,
     minHandPresenceConfidence:.4,minTrackingConfidence:.4
   });
 }
-
 // A single local face detection at delivery, independent of the hand loop.
 async function deliveryTarget(){
   try {
